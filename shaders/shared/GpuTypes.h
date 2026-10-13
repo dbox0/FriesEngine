@@ -69,6 +69,9 @@ struct Instance {
 #define DEBUG_VIEW_DIRECT      5u
 #define DEBUG_VIEW_OCCLUSION   6u
 #define DEBUG_VIEW_EMISSIVE    7u
+#define DEBUG_VIEW_SPECULAR_AA 8u
+
+#define RENDER_FLAG_SPECULAR_AA 0x1u
 
 struct FrameData
 {
@@ -86,7 +89,7 @@ struct FrameData
     vec4     sunDirection;
     vec4     sunRadiance;
     uint     debugView;
-    uint     pad0;
+    uint     renderFlags;
     uint     pad1;
     uint     pad2;
 };

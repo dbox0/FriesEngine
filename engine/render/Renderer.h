@@ -60,6 +60,7 @@ public:
         glm::vec3 sunColor{ 1.0f };
         float     sunIntensity = 3.0f;
         uint32_t  debugView    = 0;
+        bool      specularAA   = true;
     };
 
     struct CpuStats

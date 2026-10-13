@@ -328,11 +328,12 @@ void Editor::drawSceneTab()
     ImGui::SeparatorText("Lighting");
     render::Renderer::LightingSettings &lighting = m_app->renderer().lighting();
     static constexpr const char *DebugViews[] = { "Lit", "Base color", "Normal", "Roughness", "Metallic", "Direct only",
-                                                  "Occlusion", "Emissive" };
+                                                  "Occlusion", "Emissive", "Specular AA" };
     int debugView = static_cast<int>(lighting.debugView);
     if (ImGui::Combo("Debug view", &debugView, DebugViews, IM_ARRAYSIZE(DebugViews))) {
         lighting.debugView = static_cast<uint32_t>(debugView);
     }
+    ImGui::Checkbox("Specular AA", &lighting.specularAA);
     ImGui::Checkbox("Sun", &lighting.sunEnabled);
     if (m_app->renderer().sunFromScene()) {
         ImGui::SameLine();

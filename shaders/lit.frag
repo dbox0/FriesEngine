@@ -62,6 +62,15 @@ void main()
     float alpha = roughness * roughness;
     float a2 = alpha * alpha;
 
+    // Geometric specular AA (Kaplanyan 2016; Tokuyoshi and Kaplanyan 2019)
+    vec3 dndx = dFdx(n);
+    vec3 dndy = dFdy(n);
+    float variance = 0.25 * (dot(dndx, dndx) + dot(dndy, dndy));
+    float kernel = min(2.0 * variance, 0.18);
+    if ((frame.data.renderFlags & RENDER_FLAG_SPECULAR_AA) != 0u) {
+        a2 = clamp(a2 + kernel, 0.0, 1.0);
+    }
+
     vec3 direct = vec3(0.0);
     if (frame.data.sunRadiance.w > 0.0) {
         direct = evaluateDirect(n, v, frame.data.sunDirection.xyz, diffuseColor, f0, a2) * frame.data.sunRadiance.rgb;
@@ -79,6 +88,7 @@ void main()
     case DEBUG_VIEW_DIRECT:     color = direct; break;
     case DEBUG_VIEW_OCCLUSION:  color = vec3(occlusion); break;
     case DEBUG_VIEW_EMISSIVE:   color = emissive; break;
+    case DEBUG_VIEW_SPECULAR_AA: color = vec3(kernel / 0.18); break;
     default: break;
     }
     fragColor = vec4(color, baseColor.a);

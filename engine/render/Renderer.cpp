@@ -213,6 +213,7 @@ void Renderer::render(const scene::Scene &scene, const Camera &camera)
     frameDataPtr->time           =  std::chrono::duration<float>(std::chrono::steady_clock::now() - m_startTime).count();
     frameDataPtr->frameIndex     = static_cast<uint32_t>(m_frameNumber);
     frameDataPtr->debugView      = m_lighting.debugView;
+    frameDataPtr->renderFlags    = m_lighting.specularAA ? RENDER_FLAG_SPECULAR_AA : 0u;
     writeSun(scene, *frameDataPtr);
 
 
