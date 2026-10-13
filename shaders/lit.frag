@@ -89,6 +89,9 @@ void main()
     case DEBUG_VIEW_OCCLUSION:  color = vec3(occlusion); break;
     case DEBUG_VIEW_EMISSIVE:   color = emissive; break;
     case DEBUG_VIEW_SPECULAR_AA: color = vec3(kernel / 0.18); break;
+    case DEBUG_VIEW_REFLECTION:
+        color = sampleCube(frame.data.environmentCube, frame.data.iblSampler, reflect(-v, n), 0.0).rgb;
+        break;
     default: break;
     }
     fragColor = vec4(color, baseColor.a);

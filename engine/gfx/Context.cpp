@@ -383,43 +383,55 @@ namespace gfx {
 
     Image Context::createImage(VkExtent2D extent, VkFormat format, VkImageUsageFlags usage, const char *name,
                                uint32_t mipLevels) const {
+        return createImage(ImageDesc{ .extent = extent, .format = format, .usage = usage, .mipLevels = mipLevels }, name);
+    }
+
+    Image Context::createImage(const ImageDesc &desc, const char *name) const {
+        const uint32_t layers = desc.cube ? 6u : 1u;
         const VkImageCreateInfo imageInfo
         {
             .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+            .flags = desc.cube ? VkImageCreateFlags{ VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT } : VkImageCreateFlags{ 0 },
             .imageType = VK_IMAGE_TYPE_2D,
-            .format = format,
-            .extent{.width = extent.width, .height = extent.height, .depth = 1},
-            .mipLevels = mipLevels,
-            .arrayLayers = 1,
+            .format = desc.format,
+            .extent{.width = desc.extent.width, .height = desc.extent.height, .depth = 1},
+            .mipLevels = desc.mipLevels,
+            .arrayLayers = layers,
             .samples = VK_SAMPLE_COUNT_1_BIT,
             .tiling = VK_IMAGE_TILING_OPTIMAL,
-            .usage = usage,
+            .usage = desc.usage,
             .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
         };
         const VmaAllocationCreateInfo allocInfo{.usage = VMA_MEMORY_USAGE_AUTO};
 
-        Image image{.format = format, .extent = extent, .mipLevels = mipLevels};
+        Image image{.format = desc.format, .extent = desc.extent, .mipLevels = desc.mipLevels, .arrayLayers = layers};
         VK_CHECK(vmaCreateImage(m_allocator, &imageInfo, &allocInfo, &image.image, &image.allocation, nullptr));
+        setName(VK_OBJECT_TYPE_IMAGE, image.image, name);
+        image.view = createView(image, desc.cube ? VK_IMAGE_VIEW_TYPE_CUBE : VK_IMAGE_VIEW_TYPE_2D, 0, desc.mipLevels, name);
+        return image;
+    }
 
+    VkImageView Context::createView(const Image &image, VkImageViewType type, uint32_t baseMip, uint32_t mipCount,
+                                    const char *name) const {
         const VkImageViewCreateInfo viewInfo
         {
             .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
             .image = image.image,
-            .viewType = VK_IMAGE_VIEW_TYPE_2D,
-            .format = format,
+            .viewType = type,
+            .format = image.format,
             .subresourceRange
             {
-                .aspectMask = isDepthFormat(format) ? VkImageAspectFlags{VK_IMAGE_ASPECT_DEPTH_BIT}
+                .aspectMask = isDepthFormat(image.format) ? VkImageAspectFlags{VK_IMAGE_ASPECT_DEPTH_BIT}
                 : VkImageAspectFlags{VK_IMAGE_ASPECT_COLOR_BIT},
-                .levelCount = image.mipLevels,
-                .layerCount = 1,
+                .baseMipLevel = baseMip,
+                .levelCount = mipCount,
+                .layerCount = image.arrayLayers,
             }
         };
-        VK_CHECK(vkCreateImageView(m_device, &viewInfo, nullptr, &image.view));
-
-        setName(VK_OBJECT_TYPE_IMAGE, image.image, name);
-        setName(VK_OBJECT_TYPE_IMAGE_VIEW, image.view, name);
-        return image;
+        VkImageView view = VK_NULL_HANDLE;
+        VK_CHECK(vkCreateImageView(m_device, &viewInfo, nullptr, &view));
+        setName(VK_OBJECT_TYPE_IMAGE_VIEW, view, name);
+        return view;
     }
 
     //  USAGE cheat sheet:

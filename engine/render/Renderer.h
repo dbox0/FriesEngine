@@ -16,6 +16,7 @@
 #include "ResourceStore.h"
 #include "SceneExtract.h"
 #include "DrawSort.h"
+#include "Environment.h"
 #include "graph/RenderGraph.h"
 
 
@@ -92,6 +93,7 @@ public:
     LightingSettings       &lighting()          { return m_lighting; }
     bool                    sunFromScene() const { return m_sunFromScene; }
     const rg::RenderGraph  &graph() const       { return m_graph; }
+    Environment            &environment()       { return m_environment; }
     uint64_t                frameNumber() const { return m_frameNumber; }
 
     void reloadShaders() { m_pipelines.reloadAll(); }
@@ -144,6 +146,7 @@ private:
     SceneExtract     m_extract{ m_ctx, m_geometry, m_resources.materials() };
     DrawSorter       m_draws;
     rg::RenderGraph  m_graph;
+    Environment      m_environment{ m_ctx, m_resources, m_pipelines };
     GraphHook        m_graphHook;
 
     std::chrono::steady_clock::time_point m_startTime = std::chrono::steady_clock::now();

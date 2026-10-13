@@ -1,0 +1,33 @@
+#version 460
+
+#extension GL_GOOGLE_include_directive : require
+#extension GL_EXT_scalar_block_layout : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+
+#include "shared/GpuTypes.h"
+#include "include/bindless.glsl"
+
+layout(push_constant, scalar) uniform PushBlock
+{
+    CubeFillConstants pc;
+};
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+const vec4 FaceColors[6] = vec4[](
+    vec4(1.0, 0.0, 0.0, 1.0),   // +X red
+    vec4(0.0, 1.0, 1.0, 1.0),   // -X cyan
+    vec4(0.0, 1.0, 0.0, 1.0),   // +Y green
+    vec4(1.0, 0.0, 1.0, 1.0),   // -Y magenta
+    vec4(0.0, 0.0, 1.0, 1.0),   // +Z blue
+    vec4(1.0, 1.0, 0.0, 1.0));  // -Z yellow
+
+void main()
+{
+    uvec3 id = gl_GlobalInvocationID;
+    if (id.x >= pc.size || id.y >= pc.size) {
+        return;
+    }
+    vec4 color = pc.mode == CUBE_FILL_FACES ? FaceColors[id.z] : pc.color;
+    imageStore(storageArrays[pc.targetSlot], ivec3(id), color);
+}

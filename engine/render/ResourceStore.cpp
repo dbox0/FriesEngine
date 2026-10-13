@@ -291,6 +291,38 @@ void ResourceStore::releaseSampledView(uint32_t descriptorSlot)
     m_ctx.retire([this, id = descriptorSlot + 1] { releaseTextureSlots({ id }); });
 }
 
+uint32_t ResourceStore::registerStorageView(VkImageView view)
+{
+    uint32_t slot = 0;
+    if (!m_freeStorageSlots.empty()) {
+        slot = m_freeStorageSlots.back();
+        m_freeStorageSlots.pop_back();
+    } else if (m_storageSlotCount >= MaxStorageImages) {
+        core::fatal("No bindless storage image slot left");
+    } else {
+        slot = m_storageSlotCount++;
+    }
+
+    const VkDescriptorImageInfo imageInfo{ .imageView = view, .imageLayout = VK_IMAGE_LAYOUT_GENERAL };
+    const VkWriteDescriptorSet write
+    {
+        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+        .dstSet = m_globalDescSet,
+        .dstBinding = StorageImageBinding,
+        .dstArrayElement = slot,
+        .descriptorCount = 1,
+        .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,
+        .pImageInfo = &imageInfo
+    };
+    vkUpdateDescriptorSets(m_ctx.device(), 1, &write, 0, nullptr);
+    return slot;
+}
+
+void ResourceStore::releaseStorageView(uint32_t slot)
+{
+    m_ctx.retire([this, slot] { m_freeStorageSlots.push_back(slot); });
+}
+
 uint32_t ResourceStore::samplerSlot(uint32_t samplerId) const
 {
     if (samplerId == 0 || samplerId > m_samplers.size()) {

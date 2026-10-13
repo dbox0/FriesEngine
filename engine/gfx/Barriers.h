@@ -14,6 +14,8 @@ struct ImageTransition
     VkPipelineStageFlags2 dstStage  = VK_PIPELINE_STAGE_2_NONE;
     VkAccessFlags2        dstAccess = VK_ACCESS_2_NONE;
     VkImageAspectFlags    aspect    = VK_IMAGE_ASPECT_COLOR_BIT;
+    uint32_t              baseMip   = 0;
+    uint32_t              mipCount  = VK_REMAINING_MIP_LEVELS;
 };
 
 inline void transition(VkCommandBuffer cmd, const ImageTransition &t)
@@ -31,7 +33,8 @@ inline void transition(VkCommandBuffer cmd, const ImageTransition &t)
         .subresourceRange
         {
             .aspectMask = t.aspect,
-            .levelCount = VK_REMAINING_MIP_LEVELS,
+            .baseMipLevel = t.baseMip,
+            .levelCount = t.mipCount,
             .layerCount = VK_REMAINING_ARRAY_LAYERS
         }
     };

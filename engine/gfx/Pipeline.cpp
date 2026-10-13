@@ -7,6 +7,30 @@
 namespace gfx
 {
 
+VkPipeline tryCreateComputePipeline(const Context &ctx, VkShaderModule module, VkPipelineLayout layout, const char *name)
+{
+    const VkComputePipelineCreateInfo createInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
+        .stage
+        {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+            .stage = VK_SHADER_STAGE_COMPUTE_BIT,
+            .module = module,
+            .pName = "main"
+        },
+        .layout = layout
+    };
+    VkPipeline pipeline = VK_NULL_HANDLE;
+    const VkResult result = vkCreateComputePipelines(ctx.device(), ctx.pipelineCache(), 1, &createInfo, nullptr, &pipeline);
+    if (result != VK_SUCCESS) {
+        core::warn(std::format("Creating compute pipeline {} returned {}", name, vkResultName(result)));
+        return VK_NULL_HANDLE;
+    }
+    ctx.setName(VK_OBJECT_TYPE_PIPELINE, pipeline, name);
+    return pipeline;
+}
+
 VkPipeline tryCreateGraphicsPipeline(const Context &ctx, const GraphicsPipelineDesc &desc, const char *name)
 {
     const std::array stages

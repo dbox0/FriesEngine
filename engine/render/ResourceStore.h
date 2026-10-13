@@ -58,6 +58,8 @@ public:
 
     uint32_t registerSampledView(VkImageView view);
     void     releaseSampledView(uint32_t descriptorSlot);
+    uint32_t registerStorageView(VkImageView view);   // binding 2, layout GENERAL. slot 0 never gets handed out
+    void     releaseStorageView(uint32_t slot);
     uint32_t samplerSlot(uint32_t samplerId) const;
 
     render::MaterialTable       &materials()       { return m_materials; }
@@ -83,6 +85,8 @@ private:
     render::MaterialTable    m_materials;
     std::vector<uint32_t>    m_freeTextureIds;
     std::vector<uint32_t>    m_pendingTextureWrites;
+    std::vector<uint32_t>    m_freeStorageSlots;
+    uint32_t                 m_storageSlotCount = 1;
 
     uint32_t m_fallbackImageId   = 0;
     uint32_t m_fallbackSamplerId = 0;

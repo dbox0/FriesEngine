@@ -29,11 +29,16 @@ public:
     void init(gfx::Context &ctx, const gfx::ShaderCompiler &compiler);
     void destroy();
 
-    // aborts on failure.
+
     PipelineId addGraphics(std::string name, std::filesystem::path vertex, std::filesystem::path fragment,
                            gfx::GraphicsPipelineDesc desc);
 
+
+    PipelineId addCompute(std::string name, std::filesystem::path compute, VkPipelineLayout layout);
+
     VkPipeline get(PipelineId id) const;
+
+    uint32_t   version(PipelineId id) const;
 
     void pollChanges();
     void reloadAll();
@@ -54,13 +59,17 @@ private:
         std::filesystem::path     vertex;
         std::filesystem::path     fragment;
         gfx::GraphicsPipelineDesc desc;       // vertex and fragment modules left null
+        std::filesystem::path     compute;    // set for compute pipelines; vertex and fragment stay empty
+        VkPipelineLayout          computeLayout = VK_NULL_HANDLE;
         VkPipeline                pipeline = VK_NULL_HANDLE;
+        uint32_t                  version  = 0;
         std::vector<WatchedFile>  watched;    // both stages plus every include they opened
     };
 
     static constexpr std::chrono::milliseconds PollInterval{ 500 };
 
-    bool takeChanges(Entry &entry) const;
+    PipelineId insert(Entry entry);
+    bool       takeChanges(Entry &entry) const;
     void reload(Entry &entry);
 
     // Returns VK_NULL_HANDLE on any failure, logging why.

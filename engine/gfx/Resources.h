@@ -20,8 +20,28 @@ struct Image
     VmaAllocation allocation = nullptr;
     VkFormat      format     = VK_FORMAT_UNDEFINED;
     VkExtent2D    extent{};
-    uint32_t     mipLevels = 1;
+    uint32_t      mipLevels   = 1;
+    uint32_t      arrayLayers = 1;
 };
+
+struct ImageDesc
+{
+    VkExtent2D        extent{};
+    VkFormat          format    = VK_FORMAT_UNDEFINED;
+    VkImageUsageFlags usage     = 0;
+    uint32_t          mipLevels = 1;
+    bool              cube      = false;   // 6 layers, cube-compatible, default view of type CUBE
+};
+
+inline uint32_t fullMipCount(uint32_t size)
+{
+    uint32_t count = 1;
+    while (size > 1) {
+        size /= 2;
+        ++count;
+    }
+    return count;
+}
 
 struct ImageLevel
 {

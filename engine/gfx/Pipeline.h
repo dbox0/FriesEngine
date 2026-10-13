@@ -30,6 +30,7 @@ struct GraphicsPipelineDesc
 };
 
 
+VkPipeline tryCreateComputePipeline(const Context &ctx, VkShaderModule module, VkPipelineLayout layout, const char *name);
 VkPipeline tryCreateGraphicsPipeline(const Context &ctx, const GraphicsPipelineDesc &desc, const char *name);
 VkPipeline createGraphicsPipeline(const Context &ctx, const GraphicsPipelineDesc &desc, const char *name);
 

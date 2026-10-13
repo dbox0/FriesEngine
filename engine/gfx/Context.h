@@ -49,6 +49,10 @@ public:
     
     Image createImage(VkExtent2D extent, VkFormat format, VkImageUsageFlags usage, const char *name,
                       uint32_t mipLevels = 1) const;
+    Image createImage(const ImageDesc &desc, const char *name) const;
+
+    VkImageView createView(const Image &image, VkImageViewType type, uint32_t baseMip, uint32_t mipCount,
+                           const char *name) const;
     void  destroyImage(Image &image) const;
     template <typename Handle>
     void setName(VkObjectType type, Handle handle, const char *name) const

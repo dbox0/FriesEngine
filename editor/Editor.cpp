@@ -328,7 +328,8 @@ void Editor::drawSceneTab()
     ImGui::SeparatorText("Lighting");
     render::Renderer::LightingSettings &lighting = m_app->renderer().lighting();
     static constexpr const char *DebugViews[] = { "Lit", "Base color", "Normal", "Roughness", "Metallic", "Direct only",
-                                                  "Occlusion", "Emissive", "Specular AA" };
+                                                  "Occlusion", "Emissive", "Specular AA",
+                                                  "Reflection" };
     int debugView = static_cast<int>(lighting.debugView);
     if (ImGui::Combo("Debug view", &debugView, DebugViews, IM_ARRAYSIZE(DebugViews))) {
         lighting.debugView = static_cast<uint32_t>(debugView);

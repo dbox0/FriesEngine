@@ -49,6 +49,7 @@ void Renderer::init(const std::filesystem::path &shaderDir, const std::filesyste
         .maxLod = 0.0f
     };
     m_postSamplerSlot = m_resources.samplerSlot(m_resources.addSampler(postSampler));
+    m_environment.init(shaderDir, m_pipelineLayout);
     m_graph.init(m_ctx, m_resources, FramesInFlight);
 }
 
@@ -57,6 +58,7 @@ void Renderer::shutdown()
     const VkDevice device = m_ctx.device();
 
     m_extract.shutdown();
+    m_environment.shutdown();
     m_graph.shutdown();
     m_gpuProfiler.destroy(m_ctx);
     m_pipelines.destroy();
@@ -214,6 +216,8 @@ void Renderer::render(const scene::Scene &scene, const Camera &camera)
     frameDataPtr->frameIndex     = static_cast<uint32_t>(m_frameNumber);
     frameDataPtr->debugView      = m_lighting.debugView;
     frameDataPtr->renderFlags    = m_lighting.specularAA ? RENDER_FLAG_SPECULAR_AA : 0u;
+    frameDataPtr->environmentCube = m_environment.cubeSlot();
+    frameDataPtr->iblSampler     = m_environment.samplerSlot();
     writeSun(scene, *frameDataPtr);
 
 
@@ -441,6 +445,9 @@ void Renderer::recordFrame(Frame &frame)
 
     const VkDescriptorSet globalSet = m_resources.globalDescriptorSet();
     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipelineLayout, 0, 1, &globalSet, 0, nullptr);
+    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, m_pipelineLayout, 0, 1, &globalSet, 0, nullptr);
+
+    m_environment.recordBake(cmd, m_gpuProfiler);
 
     m_graph.execute(cmd, m_gpuProfiler);
 

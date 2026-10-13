@@ -7,6 +7,7 @@
 #extension GL_EXT_nonuniform_qualifier : require
 
 #include "shared/GpuTypes.h"
+#include "include/bindless.glsl"
 
 layout(push_constant, scalar) uniform PushBlock
 {
@@ -21,19 +22,9 @@ layout(buffer_reference, scalar) readonly buffer MaterialPtr   { Material materi
 layout(buffer_reference, scalar) readonly buffer InstancePtr   { Instance instances[]; };
 layout(buffer_reference, scalar) readonly buffer SubMeshPtr    { SubMeshGpu subMeshes[]; };
 
-layout(set = 0, binding = 0) uniform texture2D textures[];
-layout(set = 0, binding = 1) uniform sampler samplers[];
-
 Material loadMaterial(uint index)
 {
     return MaterialPtr(FrameDataPtr(pc.frame).data.materials).materials[index];
-}
-
-vec4 sampleTexture(uint ref, vec2 uv)
-{
-    uint slot = ref & TEXTURE_REF_SLOT_MASK;
-    uint samplerSlot = ref >> TEXTURE_REF_SAMPLER_SHIFT;
-    return texture(sampler2D(textures[nonuniformEXT(slot)], samplers[nonuniformEXT(samplerSlot)]), uv);
 }
 
 vec3 octDecode(vec2 e)

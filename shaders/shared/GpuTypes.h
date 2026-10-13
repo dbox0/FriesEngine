@@ -70,6 +70,7 @@ struct Instance {
 #define DEBUG_VIEW_OCCLUSION   6u
 #define DEBUG_VIEW_EMISSIVE    7u
 #define DEBUG_VIEW_SPECULAR_AA 8u
+#define DEBUG_VIEW_REFLECTION  9u
 
 #define RENDER_FLAG_SPECULAR_AA 0x1u
 
@@ -90,8 +91,8 @@ struct FrameData
     vec4     sunRadiance;
     uint     debugView;
     uint     renderFlags;
-    uint     pad1;
-    uint     pad2;
+    uint     environmentCube;
+    uint     iblSampler;
 };
 
 struct SubMeshGpu
@@ -103,6 +104,18 @@ struct SubMeshGpu
     vec4 sphere;
     vec4 aabbMin;
     vec4 aabbMax;
+};
+
+#define CUBE_FILL_FACES   0u
+#define CUBE_FILL_UNIFORM 1u
+
+struct CubeFillConstants
+{
+    uint targetSlot;   // storage slot of one mip, 2D array of 6 faces
+    uint size;         // face size of mip
+    uint mode;         // CUBE_FILL_*
+    uint pad;
+    vec4 color;        // CUBE_FILL_UNIFORM
 };
 
 struct PushConstants{
@@ -141,6 +154,7 @@ static_assert(sizeof(FrameData) == 304);
 static_assert(offsetof(FrameData, sunDirection) == 256);
 static_assert(offsetof(FrameData, sunRadiance) == 272);
 static_assert(offsetof(FrameData, debugView) == 288);
+static_assert(offsetof(FrameData, environmentCube) == 296);
 static_assert(offsetof(FrameData, positions) == 208);
 static_assert(offsetof(FrameData, attributes) == 216);
 static_assert(offsetof(FrameData, colors) == 224);

@@ -29,14 +29,22 @@ PipelineId PipelineRegistry::addGraphics(std::string name, std::filesystem::path
 {
     desc.vertex = VK_NULL_HANDLE;
     desc.fragment = VK_NULL_HANDLE;
-    Entry entry
+    return insert(Entry
     {
         .name = std::move(name),
         .vertex = std::move(vertex),
         .fragment = std::move(fragment),
         .desc = std::move(desc)
-    };
+    });
+}
 
+PipelineId PipelineRegistry::addCompute(std::string name, std::filesystem::path compute, VkPipelineLayout layout)
+{
+    return insert(Entry{ .name = std::move(name), .compute = std::move(compute), .computeLayout = layout });
+}
+
+PipelineId PipelineRegistry::insert(Entry entry)
+{
     std::vector<WatchedFile> watched;
     entry.pipeline = build(entry, watched);
     if (!entry.pipeline) {
@@ -52,6 +60,12 @@ VkPipeline PipelineRegistry::get(PipelineId id) const
 {
     assert(id.index < m_entries.size());
     return m_entries[id.index].pipeline;
+}
+
+uint32_t PipelineRegistry::version(PipelineId id) const
+{
+    assert(id.index < m_entries.size());
+    return m_entries[id.index].version;
 }
 
 void PipelineRegistry::pollChanges()
@@ -112,6 +126,7 @@ void PipelineRegistry::reload(Entry &entry)
     m_ctx->retire([device = m_ctx->device(), old = entry.pipeline] { vkDestroyPipeline(device, old, nullptr); });
     entry.pipeline = pipeline;
     entry.watched = std::move(watched);
+    ++entry.version;
 
     const std::chrono::duration<double, std::milli> elapsed = std::chrono::steady_clock::now() - start;
     core::log(std::format("Reloaded {} in {:.1f} ms", entry.name, elapsed.count()));
@@ -120,6 +135,14 @@ void PipelineRegistry::reload(Entry &entry)
 VkPipeline PipelineRegistry::build(const Entry &entry, std::vector<WatchedFile> &watched)
 {
     watched.clear();
+    if (!entry.compute.empty()) {
+        const VkShaderModule module = compileModule(entry.compute, watched);
+        const VkPipeline pipeline = module ? gfx::tryCreateComputePipeline(*m_ctx, module, entry.computeLayout, entry.name.c_str())
+                                           : VK_NULL_HANDLE;
+        vkDestroyShaderModule(m_ctx->device(), module, nullptr);
+        return pipeline;
+    }
+
     const bool hasFragment = !entry.fragment.empty();
     const VkShaderModule vertex = compileModule(entry.vertex, watched);
     const VkShaderModule fragment = vertex && hasFragment ? compileModule(entry.fragment, watched) : VK_NULL_HANDLE;

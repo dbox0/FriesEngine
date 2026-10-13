@@ -59,6 +59,10 @@ add_library(render STATIC
         render/Instantiate.cpp
         render/Instantiate.h
         render/DeviceTable.h
+        render/DrawSort.cpp
+        render/Environment.cpp
+        render/Environment.h
+        render/DrawSort.h
         render/MaterialTable.cpp
         render/MaterialTable.h
         render/graph/RenderGraph.cpp
