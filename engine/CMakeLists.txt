@@ -83,6 +83,8 @@ enable_warnings(render)
 # CPU-side import. No Vulkan.
 add_library(assets STATIC
     assets/GltfImporter.cpp
+    assets/HdrImage.cpp
+    assets/HdrImage.h
     assets/ImportedScene.h
     assets/MeshData.h
     assets/Mips.cpp

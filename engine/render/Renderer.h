@@ -146,7 +146,7 @@ private:
     SceneExtract     m_extract{ m_ctx, m_geometry, m_resources.materials() };
     DrawSorter       m_draws;
     rg::RenderGraph  m_graph;
-    Environment      m_environment{ m_ctx, m_resources, m_pipelines };
+    Environment      m_environment{ m_ctx, m_uploader, m_resources, m_pipelines };
     GraphHook        m_graphHook;
 
     std::chrono::steady_clock::time_point m_startTime = std::chrono::steady_clock::now();

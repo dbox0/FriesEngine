@@ -183,7 +183,9 @@ void Editor::onUpdate(float)
         std::lock_guard lock(m_pendingMutex);
         pending.swap(m_pendingModel);
     }
-    if (pending) {
+    if (pending && pending->extension() == ".hdr") {
+        m_app->requestEnvironment(*pending);
+    } else if (pending) {
         m_app->requestLoad(*pending);
     }
     collectThumbnails(false);

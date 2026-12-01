@@ -7,6 +7,7 @@
 
 #include "AppLayer.h"
 #include "FrameStats.h"
+#include "assets/HdrImage.h"
 #include "assets/ImportedScene.h"
 #include "gfx/Context.h"
 #include "gfx/StagingUploader.h"
@@ -23,6 +24,7 @@ class Application
 public:
     void init();
     void requestLoad(const std::filesystem::path &modelPath);
+    void requestEnvironment(const std::filesystem::path &hdrPath);
     bool isLoading() const { return m_pendingImport.valid(); }
     const std::filesystem::path &currentModel() const { return m_currentModel; }
     void run();
@@ -73,6 +75,8 @@ private:
     scene::NodeHandle m_modelRoot;
 
     std::future<assets::ImportResult> m_pendingImport;
+    std::future<std::optional<assets::HdrImage>> m_pendingEnvironment;
+    std::filesystem::path                        m_pendingEnvironmentPath;
     std::filesystem::path             m_pendingPath;
     std::filesystem::path             m_currentModel;
     std::filesystem::path             m_cacheDir;

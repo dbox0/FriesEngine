@@ -118,6 +118,14 @@ struct CubeFillConstants
     vec4 color;        // CUBE_FILL_UNIFORM
 };
 
+struct EquirectConstants
+{
+    uint sourceSlot;    // sampled slot of the equirectangular image
+    uint samplerSlot;   // repeat in U, clamp in V
+    uint targetSlot;    // storage slot of the cube's mip 0
+    uint size;          // face size of mip 0
+};
+
 struct PushConstants{
     uint64_t frame;
     uint64_t instances;

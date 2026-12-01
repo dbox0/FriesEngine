@@ -72,8 +72,35 @@ void Application::requestLoad(const std::filesystem::path &modelPath)
     m_pendingImport = std::async(std::launch::async, assets::importGltf, modelPath);
 }
 
+void Application::requestEnvironment(const std::filesystem::path &hdrPath)
+{
+    if (m_pendingEnvironment.valid()) {
+        core::warn(std::format("Still loading {}; ignoring {}", m_pendingEnvironmentPath.string(), hdrPath.string()));
+        return;
+    }
+    core::log("Loading environment " + hdrPath.string());
+    m_pendingEnvironmentPath = hdrPath;
+    m_pendingEnvironment = std::async(std::launch::async, [hdrPath]() -> std::optional<assets::HdrImage> {
+        std::string error;
+        std::optional<assets::HdrImage> image = assets::loadHdr(hdrPath, error);
+        if (!image) {
+            core::warn(std::format("Environment {} not loaded ({}); keeping the current one", hdrPath.string(), error));
+        }
+        return image;
+    });
+}
+
 void Application::pollLoad()
 {
+    if (m_pendingEnvironment.valid() &&
+        m_pendingEnvironment.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        if (const std::optional<assets::HdrImage> image = m_pendingEnvironment.get()) {
+            m_renderer.environment().setSource(*image);
+            core::log(std::format("Environment {}: {} x {}", m_pendingEnvironmentPath.filename().string(),
+                                  image->width, image->height));
+        }
+    }
+
     if (!m_pendingImport.valid() ||
         m_pendingImport.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
         return;

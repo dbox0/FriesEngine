@@ -13,7 +13,10 @@ int main(int argc, char *argv[])
     if (argc > 1) {
         app.requestLoad(std::filesystem::path(argv[1]));
     } else {
-        core::log("No model given; usage: vulkanapp path/to/scene.gltf");
+        core::log("No model given; usage: vulkanapp path/to/scene.gltf [path/to/environment.hdr]");
+    }
+    if (argc > 2) {
+        app.requestEnvironment(std::filesystem::path(argv[2]));
     }
 
     app.run();
